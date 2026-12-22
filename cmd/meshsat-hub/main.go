@@ -1319,6 +1319,14 @@ func main() {
 					}
 				}
 			}
+			// The fleet roster (MESHSAT-639): a kit publishes its signed
+			// manifest on its own subtree and the Hub republishes one
+			// retained roster per tenant. Federation between kits is
+			// otherwise pairwise -- n kits, n(n-1)/2 exchanges, and still
+			// no kit knowing the shape of the fleet.
+			if err := fleetroster.New(msgBus, dataStore, 0).Attach(msgBus); err != nil {
+				slog.Warn("fleet: manifests are not being collected", "error", err)
+			}
 			if err := msgBus.Subscribe(integrations.ReloadTopic, 1, func(_ string, payload []byte) {
 				var ev struct {
 					TenantID string `json:"tenant_id"`

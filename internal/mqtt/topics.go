@@ -623,3 +623,41 @@ func TopicRNSAccessFor(tenantID, bridgeID string) string {
 func TopicWarnInFor(tenantID, bridgeID string) string {
 	return BridgeTopic(tenantID, bridgeID, "warn/in")
 }
+
+// Fleet roster (federation manifests). A kit publishes its signed capability
+// manifest to its own subtree, the Hub verifies it and republishes one retained
+// roster per tenant to every kit in that tenant:
+//
+//	{ns}/bridge/{id}/fleet/manifest  this kit's signed manifest      (the bridge publishes)
+//	{ns}/bridge/{id}/fleet/roster    every sibling manifest, retained (only the Hub publishes)
+//
+// The roster is the fleet's shared view of itself. Federation is otherwise
+// pairwise: n kits need n(n-1)/2 exchanges to know each other, and no kit ever
+// learns the shape of the whole. One manifest per kit through the Hub is n.
+//
+// Retention is what makes a late joiner cheap: a kit that connects after the
+// others have announced reads the roster immediately instead of waiting for
+// every sibling to announce again.
+//
+// The tenant comes from the topic and the broker enforces it, so a roster
+// cannot cross tenants: internal/bridge NATSPublishDeny refuses fleet/roster
+// from every bridge, and the Hub answers only for bridges the store files
+// under the topic's tenant.
+
+// FleetManifestFilters see every kit's manifest, in both shapes.
+func FleetManifestFilters() []string { return DualFilters("meshsat/bridge/+/fleet/manifest") }
+
+// ParseFleetManifestTopic splits a fleet/manifest topic of either shape; ok is
+// false for any other topic.
+func ParseFleetManifestTopic(topic string) (tenantID, bridgeID string, ok bool) {
+	tenantID, bridgeID, rest, ok := ParseBridgeTopic(topic)
+	if !ok || len(rest) != 2 || rest[0] != "fleet" || rest[1] != "manifest" {
+		return "", "", false
+	}
+	return tenantID, bridgeID, true
+}
+
+// TopicFleetRosterFor is where the Hub tells a kit about its siblings.
+func TopicFleetRosterFor(tenantID, bridgeID string) string {
+	return BridgeTopic(tenantID, bridgeID, "fleet/roster")
+}
