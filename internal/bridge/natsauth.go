@@ -115,7 +115,7 @@ func NATSPublishDeny(ns, _ string) []string {
 
 // hubOnlyBridgeTopics are the subjects under a bridge's subtree that only the
 // Hub publishes.
-var hubOnlyBridgeTopics = []string{"msg.in", "msg.status", "sos.ack", "hub.caps", "tak.cot.in", "rns.access", "warn.in"}
+var hubOnlyBridgeTopics = []string{"msg.in", "msg.status", "sos.ack", "hub.caps", "tak.cot.in", "rns.access", "warn.in", "fleet.roster"}
 
 func quoteList(items []string) string {
 	q := make([]string, len(items))
