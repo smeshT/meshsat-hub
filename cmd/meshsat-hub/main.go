@@ -54,6 +54,7 @@ import (
 	hubemail "github.com/meshsat/meshsat-hub/internal/email"
 	"github.com/meshsat/meshsat-hub/internal/escalation"
 	"github.com/meshsat/meshsat-hub/internal/federation"
+	"github.com/meshsat/meshsat-hub/internal/fleetroster"
 	"github.com/meshsat/meshsat-hub/internal/fragment"
 	"github.com/meshsat/meshsat-hub/internal/geo"
 	"github.com/meshsat/meshsat-hub/internal/globalstar"
